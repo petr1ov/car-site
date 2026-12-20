@@ -1,0 +1,6 @@
+{
+  "name": "VALEN GT",
+  "description": "Интерактивная презентация гиперкара VALEN GT со скролл-переходом от прибрежного горизонта прямо в салон водителя.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
