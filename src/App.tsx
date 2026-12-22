@@ -40,10 +40,7 @@ export default function App() {
       />
 
       <main>
-        <ScrollCinema
-          sectionRef={cinemaRef}
-          onJumpToProgress={jumpToCinemaProgress}
-        />
+        <ScrollCinema sectionRef={cinemaRef} />
 
         <EngineeringSection
           onExploreCabin={() => jumpToCinemaProgress(0.95)}

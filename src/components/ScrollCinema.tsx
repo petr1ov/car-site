@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   CABIN_AMBIENT_MODES,
   CABIN_HOTSPOTS,
@@ -12,7 +12,6 @@ import { extractHorizonForegroundMask } from '../utils/horizonMask';
 
 interface ScrollCinemaProps {
   sectionRef: React.RefObject<HTMLElement | null>;
-  onJumpToProgress: (progress: number) => void;
 }
 
 function clamp(v: number, min = 0, max = 1): number {
@@ -33,11 +32,10 @@ function easeInOutCubic(t: number): number {
   return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
 }
 
-export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps) {
+export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
   const [horizonMaskUrl, setHorizonMaskUrl] = useState<string | null>(null);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const [isInCabin, setIsInCabin] = useState(false);
-  const [showScrollHint, setShowScrollHint] = useState(true);
   const [selectedHotspot, setSelectedHotspot] = useState<CabinHotspot | null>(null);
   const [ambientMode, setAmbientMode] = useState<AmbientMode>(CABIN_AMBIENT_MODES[0]);
 
@@ -45,12 +43,12 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
   const heroDayBgRef = useRef<HTMLImageElement | null>(null);
   const heroDayFgRef = useRef<HTMLImageElement | null>(null);
   const headlineWrapRef = useRef<HTMLDivElement | null>(null);
+  const heroTaglineRef = useRef<HTMLDivElement | null>(null);
   const heroNightRef = useRef<HTMLImageElement | null>(null);
   const doorsOpenRef = useRef<HTMLImageElement | null>(null);
   const cabinEntryRef = useRef<HTMLImageElement | null>(null);
   const cabinCockpitWrapRef = useRef<HTMLDivElement | null>(null);
   const cabinOverlayRef = useRef<HTMLDivElement | null>(null);
-  const progressBarFillRef = useRef<HTMLDivElement | null>(null);
   const chapterCardRef = useRef<HTMLDivElement | null>(null);
 
   const smoothProgressRef = useRef(0);
@@ -58,7 +56,6 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
   const pointerRef = useRef({ targetX: 0, targetY: 0, curX: 0, curY: 0 });
   const chapterIdxRef = useRef(0);
   const inCabinRef = useRef(false);
-  const scrollHintRef = useRef(true);
 
   // Extract pixel-accurate horizon + mountain + car silhouette mask once from the golden-hour hero image
   useEffect(() => {
@@ -113,88 +110,99 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
 
     const applyFrame = (p: number, px: number, py: number) => {
       // ------------------------------------------------------------------
-      // ACT 1 (0.00 -> 0.34): Golden Hour Day + Headline Sinking Behind Horizon
+      // UNIFIED PIXEL-LOCKED EXTERIOR SCALE (0.00 -> 0.56):
+      // Locks heroDay, heroNight, AND doorsOpen 1:1 in the exact same position!
       // ------------------------------------------------------------------
-      const dayFadeOut = smoothstep(remap(p, 0.25, 0.37));
+      const exteriorScale = 1.0 + smoothstep(remap(p, 0.0, 0.56)) * 0.07;
+      const exteriorTransform = `scale(${exteriorScale.toFixed(4)})`;
+
+      // ------------------------------------------------------------------
+      // ACT 1 (0.00 -> 0.39): Golden Hour Day + Headline Sinking Behind Horizon
+      // ------------------------------------------------------------------
+      const dayFadeOut = smoothstep(remap(p, 0.22, 0.39));
       const dayOpacity = 1 - dayFadeOut;
-      const dayScale = 1.0 + p * 0.16;
-      const dayTransform = `scale(${dayScale.toFixed(4)})`;
 
       if (heroDayBgRef.current) {
         heroDayBgRef.current.style.opacity = dayOpacity.toFixed(4);
-        heroDayBgRef.current.style.transform = dayTransform;
+        heroDayBgRef.current.style.transform = exteriorTransform;
       }
       if (heroDayFgRef.current) {
         heroDayFgRef.current.style.opacity = dayOpacity.toFixed(4);
-        heroDayFgRef.current.style.transform = dayTransform;
+        heroDayFgRef.current.style.transform = exteriorTransform;
       }
 
       // Monumental display headline sits BETWEEN sky (z-10) and horizon/mountain mask (z-30).
       // As the user scrolls 0.00 -> 0.27, it physically sinks downward behind the mountain ridge & ocean horizon!
       if (headlineWrapRef.current) {
         const sinkT = easeInOutCubic(remap(p, 0.0, 0.27));
-        const translateVh = sinkT * 36; // sinks 36vh down behind the dark coastal mountains
+        const translateVh = sinkT * 36;
         const titleScale = 1 - sinkT * 0.13;
         const titleOpacity = 1 - smoothstep(remap(p, 0.22, 0.29));
         headlineWrapRef.current.style.transform = `translate3d(0, ${translateVh.toFixed(2)}vh, 0) scale(${titleScale.toFixed(4)})`;
         headlineWrapRef.current.style.opacity = titleOpacity.toFixed(4);
       }
 
-      // ------------------------------------------------------------------
-      // ACT 2 (0.24 -> 0.56): Seamless Day -> Deep Indigo Night Transformation
-      // Flipped horizontally (scaleX(-1)) so mountains stay left, sea stays right, car faces right!
-      // ------------------------------------------------------------------
-      if (heroNightRef.current) {
-        const nightIn = smoothstep(remap(p, 0.23, 0.36));
-        const nightOut = smoothstep(remap(p, 0.47, 0.56));
-        const nightOpacity = nightIn * (1 - nightOut);
-        const nightT = remap(p, 0.23, 0.56);
-        const nightScale = 1.02 + nightT * 0.10;
-        heroNightRef.current.style.opacity = nightOpacity.toFixed(4);
-        heroNightRef.current.style.transform = `scaleX(-1) scale(${nightScale.toFixed(4)})`;
+      // Inspiring opening tagline over the dark asphalt foreground: crisp on load, fades cleanly as scroll begins
+      if (heroTaglineRef.current) {
+        const taglineFade = smoothstep(remap(p, 0.01, 0.13));
+        const taglineOpacity = 1 - taglineFade;
+        const taglineY = taglineFade * 22;
+        heroTaglineRef.current.style.opacity = taglineOpacity.toFixed(4);
+        heroTaglineRef.current.style.transform = `translate3d(0, ${taglineY.toFixed(2)}px, 0)`;
       }
 
       // ------------------------------------------------------------------
-      // ACT 3 (0.46 -> 0.77): Dihedral Doors Open + Dolly Zoom Into Open Doorway
-      // Open doorway center is (47.5%, 60%) — zooming here pulls the camera straight inside!
+      // ACT 2 (0.20 -> 0.56): Pixel-Locked Seamless Day -> Deep Indigo Night
+      // Same exact car facing RIGHT; headlights & red taillight ignite in place.
+      // ------------------------------------------------------------------
+      if (heroNightRef.current) {
+        const nightIn = smoothstep(remap(p, 0.20, 0.39));
+        const nightOut = smoothstep(remap(p, 0.42, 0.56));
+        const nightOpacity = nightIn * (1 - nightOut);
+        heroNightRef.current.style.opacity = nightOpacity.toFixed(4);
+        heroNightRef.current.style.transform = exteriorTransform;
+      }
+
+      // ------------------------------------------------------------------
+      // ACT 3 (0.41 -> 0.78): Pixel-Locked Same Car Facing RIGHT, Doors Open Upward,
+      // Then Dolly Zoom Straight Into the Glowing Open Doorway (47.5%, 60.5%)
       // ------------------------------------------------------------------
       if (doorsOpenRef.current) {
-        const doorsIn = smoothstep(remap(p, 0.46, 0.56));
+        const doorsIn = smoothstep(remap(p, 0.41, 0.55));
         const doorsOut = smoothstep(remap(p, 0.70, 0.78));
         const doorsOpacity = doorsIn * (1 - doorsOut);
 
-        const settleT = smoothstep(remap(p, 0.46, 0.59));
-        const pushInT = easeInOutCubic(remap(p, 0.58, 0.78));
-        const doorsScale = 1.0 + settleT * 0.06 + pushInT * 1.95;
+        const pushInT = easeInOutCubic(remap(p, 0.56, 0.78));
+        const doorsScale = exteriorScale + pushInT * 2.15;
 
         doorsOpenRef.current.style.opacity = doorsOpacity.toFixed(4);
         doorsOpenRef.current.style.transform = `scale(${doorsScale.toFixed(4)})`;
       }
 
       // ------------------------------------------------------------------
-      // ACT 4A (0.67 -> 0.90): Crossing the Carbon Door Sill Into the Cockpit
-      // Steering wheel & OLED cluster focal target is (47%, 40%).
+      // ACT 4A (0.68 -> 0.90): Crossing the Carbon Door Sill Into the Night Cockpit
+      // Deep indigo night coastal sea & mountains outside; steering wheel target (50%, 49%).
       // ------------------------------------------------------------------
       if (cabinEntryRef.current) {
-        const entryIn = smoothstep(remap(p, 0.67, 0.76));
+        const entryIn = smoothstep(remap(p, 0.68, 0.76));
         const entryOut = smoothstep(remap(p, 0.83, 0.91));
         const entryOpacity = entryIn * (1 - entryOut);
 
-        const entryPushT = easeInOutCubic(remap(p, 0.67, 0.91));
-        const entryScale = 0.94 + entryPushT * 1.08;
+        const entryPushT = easeInOutCubic(remap(p, 0.68, 0.91));
+        const entryScale = 0.94 + entryPushT * 1.06;
 
         cabinEntryRef.current.style.opacity = entryOpacity.toFixed(4);
         cabinEntryRef.current.style.transform = `scale(${entryScale.toFixed(4)})`;
       }
 
       // ------------------------------------------------------------------
-      // ACT 4B (0.81 -> 1.00): Seated Inside the Driver Cockpit (Full First-Person POV)
+      // ACT 4B (0.81 -> 1.00): Seated Inside the Empty Driver Cockpit at Night
       // Subtle settling zoom + interactive pointer look-around parallax
       // ------------------------------------------------------------------
       if (cabinCockpitWrapRef.current) {
         const cockpitIn = smoothstep(remap(p, 0.81, 0.91));
         const settleT = smoothstep(remap(p, 0.81, 0.96));
-        const cockpitScale = 1.18 - settleT * 0.14;
+        const cockpitScale = 1.16 - settleT * 0.13;
         const parallaxStrength = smoothstep(remap(p, 0.88, 0.96));
         const tx = -px * 12 * parallaxStrength;
         const ty = -py * 7 * parallaxStrength;
@@ -214,10 +222,6 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
         chapterCardRef.current.style.opacity = cardOpacity.toFixed(4);
       }
 
-      if (progressBarFillRef.current) {
-        progressBarFillRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
-      }
-
       // Sync discrete React UI states only when crossing boundaries
       const nextChapter =
         p < 0.27 ? 0 : p < 0.50 ? 1 : p < 0.74 ? 2 : 3;
@@ -233,12 +237,6 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
         if (!nextInCabin) {
           setSelectedHotspot(null);
         }
-      }
-
-      const nextShowHint = p < 0.06;
-      if (nextShowHint !== scrollHintRef.current) {
-        scrollHintRef.current = nextShowHint;
-        setShowScrollHint(nextShowHint);
       }
     };
 
@@ -295,6 +293,7 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
           src={CAR_ASSETS.heroDay}
           alt="Гиперкар VALEN GT на прибрежном серпантине на закате"
           referrerPolicy="no-referrer"
+          style={{ transformOrigin: '47.5% 60.5%' }}
           className="absolute inset-0 z-10 h-full w-full object-cover object-center will-change-transform select-none"
         />
 
@@ -324,44 +323,45 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
             src={horizonMaskUrl}
             alt=""
             aria-hidden="true"
+            style={{ transformOrigin: '47.5% 60.5%' }}
             className="pointer-events-none absolute inset-0 z-30 h-full w-full object-cover object-center will-change-transform select-none"
           />
         )}
 
         {/* ============================================================
             ACT 2: Deep Indigo Twilight / Night with LED Headlights (z-35)
-            Mirrored horizontally to align coastal cliffs, ocean, and car facing direction.
+            Pixel-locked to Act 1 (same exact car facing right and coastal ridge).
            ============================================================ */}
         <img
           ref={heroNightRef}
           src={CAR_ASSETS.heroNight}
           alt="Ночной силуэт VALEN GT с включённой матричной оптикой"
           referrerPolicy="no-referrer"
-          style={{ opacity: 0 }}
+          style={{ opacity: 0, transformOrigin: '47.5% 60.5%' }}
           className="pointer-events-none absolute inset-0 z-[35] h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
-            ACT 3: Dihedral Butterfly Doors Raised + Dolly Zoom Into Open Doorway (z-40)
+            ACT 3: Pixel-Locked Same Car Facing Right + Dihedral Doors Raised (z-40)
            ============================================================ */}
         <img
           ref={doorsOpenRef}
           src={CAR_ASSETS.doorsOpen}
           alt="VALEN GT с открытыми вверх дверями-бабочками и тёплой подсветкой салона"
           referrerPolicy="no-referrer"
-          style={{ opacity: 0, transformOrigin: '47.5% 60%' }}
+          style={{ opacity: 0, transformOrigin: '47.5% 60.5%' }}
           className="pointer-events-none absolute inset-0 z-40 h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
-            ACT 4A: Stepping Over the Carbon Sill Into the Cabin (z-45)
+            ACT 4A: Stepping Over the Carbon Sill Into the Night Cabin (z-45)
            ============================================================ */}
         <img
           ref={cabinEntryRef}
           src={CAR_ASSETS.cabinEntry}
-          alt="Вход камеры через открытую дверь в карбоновый кокпит с кожей Nappa"
+          alt="Вход камеры через открытую дверь в ночной карбоновый кокпит с кожей Nappa"
           referrerPolicy="no-referrer"
-          style={{ opacity: 0, transformOrigin: '47% 41%' }}
+          style={{ opacity: 0, transformOrigin: '50% 49%' }}
           className="pointer-events-none absolute inset-0 z-[45] h-full w-full object-cover object-center will-change-transform select-none"
         />
 
@@ -467,21 +467,23 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
         )}
 
         {/* ============================================================
-            INITIAL SCROLL CUE (ACT 1 TOP)
+            INSPIRING OPENING HERO PHRASE (VISIBLE ON LOAD, FADES ON SCROLL)
            ============================================================ */}
         <div
-          className={`pointer-events-none absolute inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 transition-opacity duration-500 ${
-            showScrollHint ? 'opacity-100' : 'opacity-0'
-          }`}
+          ref={heroTaglineRef}
+          className="pointer-events-none absolute inset-x-0 bottom-8 md:bottom-11 z-[60] flex flex-col items-center px-6 text-center will-change-transform select-none"
         >
-          <span className="text-xs font-medium tracking-[0.18em] text-[#F3F1EC]/90">
-            Прокрутите вниз — заголовок уйдёт за горизонт, камера войдёт в салон
-          </span>
-          <ChevronDown className="h-4 w-4 text-[#D99B52]" />
+          <span aria-hidden="true" className="mb-3.5 h-px w-10 bg-[#D99B52]/80" />
+          <p className="max-w-2xl font-display text-xl sm:text-2xl md:text-3xl font-medium tracking-[0.06em] text-[#F8F5EE] drop-shadow-[0_2px_18px_rgba(0,0,0,0.8)]">
+            Там, где заканчивается дорога — начинается горизонт
+          </p>
+          <p className="mt-2 text-xs md:text-sm tracking-[0.14em] text-[#D8D4CC]/80">
+            Создан опережать закат · Ручная сборка из карбона и титана
+          </p>
         </div>
 
         {/* ============================================================
-            EDITORIAL CHAPTER CAPTION & BOTTOM INTERACTIVE RAIL (z-[60])
+            EDITORIAL CHAPTER CAPTION & CABIN AMBIENT CONTROLS (z-[60])
            ============================================================ */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] mx-auto max-w-[1440px] px-6 pb-6 md:px-10 md:pb-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -540,38 +542,6 @@ export function ScrollCinema({ sectionRef, onJumpToProgress }: ScrollCinemaProps
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Clickable Chapter Rail + Continuous Scroll Progress Track */}
-          <div className="pointer-events-auto mt-5">
-            <div className="relative h-[2px] w-full overflow-hidden bg-white/15">
-              <div
-                ref={progressBarFillRef}
-                style={{ transform: 'scaleX(0)' }}
-                className="h-full w-full origin-left bg-[#D99B52] will-change-transform"
-              />
-            </div>
-
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              {SCROLL_CHAPTERS.map((chapter, idx) => {
-                const isActive = idx === activeChapterIdx;
-                return (
-                  <button
-                    key={chapter.id}
-                    type="button"
-                    onClick={() => onJumpToProgress(chapter.targetProgress)}
-                    className={`flex items-center gap-2 py-1 text-left text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B52] ${
-                      isActive ? 'text-[#F8F5EE]' : 'text-[#9A968E] hover:text-[#E2DED6]'
-                    }`}
-                  >
-                    <span className="font-mono tabular-nums text-[#D99B52]">
-                      {chapter.index}
-                    </span>
-                    <span className="truncate font-medium">{chapter.label}</span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
       </div>

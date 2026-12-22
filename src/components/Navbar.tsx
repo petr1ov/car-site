@@ -10,7 +10,7 @@ export function Navbar({ onJumpToCinemaProgress, onJumpToSection }: NavbarProps)
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 80);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -19,10 +19,11 @@ export function Navbar({ onJumpToCinemaProgress, onJumpToSection }: NavbarProps)
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+      aria-hidden={!scrolled}
+      className={`fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-[#07080A]/90 transition-all duration-300 ease-out will-change-transform ${
         scrolled
-          ? 'bg-[#07080A]/88 border-b border-white/10'
-          : 'bg-gradient-to-b from-black/55 to-transparent border-b border-transparent'
+          ? 'translate-y-0 opacity-100 pointer-events-auto'
+          : '-translate-y-full opacity-0 pointer-events-none'
       }`}
     >
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-6 py-4 md:px-10">

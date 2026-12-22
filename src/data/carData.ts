@@ -1,9 +1,9 @@
 export const CAR_ASSETS = {
   heroDay: '/src/assets/images/car_hero_day_1797776731316.jpg',
-  heroNight: '/src/assets/images/car_hero_night_1797776732388.jpg',
-  doorsOpen: '/src/assets/images/car_doors_open_1797776735970.jpg',
-  cabinEntry: '/src/assets/images/car_cabin_entry_1797776735341.jpg',
-  cabinCockpit: '/src/assets/images/car_cabin_cockpit_1797776734816.jpg',
+  heroNight: '/src/assets/images/car_hero_night_v2_1797780036624.jpg',
+  doorsOpen: '/src/assets/images/car_doors_open_v3_1797780672603.jpg',
+  cabinEntry: '/src/assets/images/car_cabin_entry_v2_1797780672307.jpg',
+  cabinCockpit: '/src/assets/images/car_cabin_cockpit_v2_1797780674031.jpg',
   wheelDetail: '/src/assets/images/car_wheel_detail_1797776742166.jpg',
 } as const;
 
@@ -89,8 +89,8 @@ export interface CabinHotspot {
 export const CABIN_HOTSPOTS: CabinHotspot[] = [
   {
     id: 'wheel',
-    xPercent: 49,
-    yPercent: 67,
+    xPercent: 49.5,
+    yPercent: 68,
     title: 'Руль из кованого карбона',
     subtitle: 'Масса 940 г · Алкантара',
     detail:
@@ -99,7 +99,7 @@ export const CABIN_HOTSPOTS: CabinHotspot[] = [
   {
     id: 'cluster',
     xPercent: 50,
-    yPercent: 52,
+    yPercent: 53,
     title: 'Цифровой кластер OLED',
     subtitle: '120 Гц · Антибликовое стекло',
     detail:
@@ -116,12 +116,12 @@ export const CABIN_HOTSPOTS: CabinHotspot[] = [
   },
   {
     id: 'windshield',
-    xPercent: 44,
-    yPercent: 28,
+    xPercent: 50,
+    yPercent: 27,
     title: 'Панорамное остекление',
     subtitle: 'Акустический триплекс',
     detail:
-      'Стойки минимальной толщины из высокомодульного углеволокна обеспечивают широкий обзор апексов на горном серпантине.',
+      'Стойки минимальной толщины из высокомодульного углеволокна обеспечивают широкий обзор апексов на ночном серпантине.',
   },
 ];
 

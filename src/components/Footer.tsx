@@ -1,11 +1,38 @@
+import { useEffect, useRef, useState } from 'react';
+
 interface FooterProps {
   onJumpToCinemaProgress: (progress: number) => void;
   onJumpToSection: (sectionId: string) => void;
 }
 
 export function Footer({ onJumpToCinemaProgress, onJumpToSection }: FooterProps) {
+  const footerRef = useRef<HTMLElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <footer className="border-t border-white/8 bg-[#050608] py-12">
+    <footer
+      ref={footerRef}
+      className={`border-t border-white/8 bg-[#050608] py-12 transition-all duration-700 ease-out ${
+        visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+      }`}
+    >
       <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-6 md:flex-row md:items-center md:justify-between md:px-10">
         <div>
           <span className="font-display text-xl font-semibold tracking-[0.18em] text-[#F8F5EE]">
