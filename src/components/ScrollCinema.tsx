@@ -430,7 +430,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
            ============================================================ */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[55] h-56 bg-gradient-to-t from-[#07080A]/92 via-[#07080A]/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[55] h-24 bg-gradient-to-t from-[#07080A]/55 to-transparent"
         />
 
         {/* ============================================================
@@ -471,14 +471,10 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
            ============================================================ */}
         <div
           ref={heroTaglineRef}
-          className="pointer-events-none absolute inset-x-0 bottom-8 md:bottom-11 z-[60] flex flex-col items-center px-6 text-center will-change-transform select-none"
+          className="pointer-events-none absolute bottom-7 left-5 z-[60] w-[min(74vw,330px)] text-left will-change-transform select-none sm:bottom-10 sm:left-10"
         >
-          <span aria-hidden="true" className="mb-3.5 h-px w-10 bg-[#D99B52]/80" />
-          <p className="max-w-2xl font-display text-xl sm:text-2xl md:text-3xl font-medium tracking-[0.06em] text-[#F8F5EE] drop-shadow-[0_2px_18px_rgba(0,0,0,0.8)]">
+          <p className="font-display text-lg font-medium leading-tight tracking-[0.02em] text-[#F8F5EE] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)] sm:text-xl">
             Там, где заканчивается дорога — начинается горизонт
-          </p>
-          <p className="mt-2 text-xs md:text-sm tracking-[0.14em] text-[#D8D4CC]/80">
-            Создан опережать закат · Ручная сборка из карбона и титана
           </p>
         </div>
 
