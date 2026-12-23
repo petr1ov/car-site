@@ -314,7 +314,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
           <p className="mb-2 font-mono text-xs md:text-sm tracking-[0.28em] text-[#14171D]/85">
             V12 · 780 Л.С. · ЛИМИТИРОВАННАЯ СЕРИЯ
           </p>
-          <h1 className="font-display text-[clamp(4.4rem,14.5vw,13rem)] font-bold leading-[0.86] tracking-[0.04em] text-[#11141A] drop-shadow-[0_6px_28px_rgba(255,244,225,0.35)]">
+          <h1 className="cinema-mobile-headline font-display text-[clamp(4.4rem,14.5vw,13rem)] font-bold leading-[0.86] tracking-[0.04em] text-[#11141A] drop-shadow-[0_6px_28px_rgba(255,244,225,0.35)]">
             VALEN GT
           </h1>
         </div>
@@ -477,9 +477,9 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
            ============================================================ */}
         <div
           ref={heroTaglineRef}
-          className="pointer-events-none absolute bottom-24 left-5 z-[60] w-[min(74vw,330px)] text-left will-change-transform select-none sm:bottom-10 sm:left-10"
+          className="pointer-events-none absolute bottom-24 left-5 z-[60] w-[min(84vw,350px)] text-left will-change-transform select-none sm:bottom-10 sm:left-10"
         >
-          <p className="font-display text-lg font-medium leading-tight tracking-[0.02em] text-[#F8F5EE] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)] sm:text-xl">
+          <p className="font-display text-[26px] font-medium leading-[1.15] tracking-[0.02em] text-[#F8F5EE] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)] sm:text-xl">
             Там, где заканчивается дорога — начинается горизонт
           </p>
         </div>

@@ -59,7 +59,7 @@
     display: block;
     background: linear-gradient(to bottom,
       #c8cfce 0%, #eadbc7 29%, #e9d8b9 39%,
-      #262b2e 70%, #090a0c 100%);
+      #2d2c2e 64%, #2d2c2e 83%, #090a0c 100%);
   }
 
   .cinema-mobile-frame {
@@ -69,8 +69,16 @@
     max-width: none;
     object-fit: contain;
     -webkit-mask-image: linear-gradient(to bottom,
-      transparent 31%, #000 47%, #000 60%, transparent 72%);
+      transparent calc(50% - 34vw), #000 calc(50% - 34vw + 90px),
+      #000 calc(50% + 34vw - 65px), transparent calc(50% + 34vw - 10px));
     mask-image: linear-gradient(to bottom,
-      transparent 31%, #000 47%, #000 60%, transparent 72%);
+      transparent calc(50% - 34vw), #000 calc(50% - 34vw + 90px),
+      #000 calc(50% + 34vw - 65px), transparent calc(50% + 34vw - 10px));
+  }
+}
+
+@media (max-width: 359px) {
+  .cinema-mobile-headline {
+    font-size: clamp(3rem, 16vw, 3.8rem);
   }
 }
