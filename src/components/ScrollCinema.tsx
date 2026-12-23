@@ -41,6 +41,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
 
   // Direct DOM refs for 60fps compositor-only scroll scrubbing without React re-render jank
   const heroDayBgRef = useRef<HTMLImageElement | null>(null);
+  const mobileBackdropRef = useRef<HTMLDivElement | null>(null);
   const heroDayFgRef = useRef<HTMLImageElement | null>(null);
   const headlineWrapRef = useRef<HTMLDivElement | null>(null);
   const heroTaglineRef = useRef<HTMLDivElement | null>(null);
@@ -122,6 +123,9 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
       const dayFadeOut = smoothstep(remap(p, 0.22, 0.39));
       const dayOpacity = 1 - dayFadeOut;
 
+      if (mobileBackdropRef.current) {
+        mobileBackdropRef.current.style.opacity = dayOpacity.toFixed(4);
+      }
       if (heroDayBgRef.current) {
         heroDayBgRef.current.style.opacity = dayOpacity.toFixed(4);
         heroDayBgRef.current.style.transform = exteriorTransform;
@@ -285,6 +289,8 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
       className="relative h-[560vh] w-full bg-[#07080A]"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#07080A]">
+        {/* Portrait backdrop extends the sky and road around the uncropped car. */}
+        <div ref={mobileBackdropRef} aria-hidden="true" className="cinema-mobile-backdrop pointer-events-none absolute inset-0 z-[5]" />
         {/* ============================================================
             ACT 1 BACK LAYER: Full Golden-Hour Sky + Horizon + Car (z-10)
            ============================================================ */}
@@ -294,7 +300,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
           alt="Гиперкар VALEN GT на прибрежном серпантине на закате"
           referrerPolicy="no-referrer"
           style={{ transformOrigin: '47.5% 60.5%' }}
-          className="absolute inset-0 z-10 h-full w-full object-cover object-center will-change-transform select-none"
+          className="cinema-mobile-frame absolute inset-0 z-10 h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
@@ -324,7 +330,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
             alt=""
             aria-hidden="true"
             style={{ transformOrigin: '47.5% 60.5%' }}
-            className="pointer-events-none absolute inset-0 z-30 h-full w-full object-cover object-center will-change-transform select-none"
+            className="cinema-mobile-frame pointer-events-none absolute inset-0 z-30 h-full w-full object-cover object-center will-change-transform select-none"
           />
         )}
 
@@ -338,7 +344,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
           alt="Ночной силуэт VALEN GT с включённой матричной оптикой"
           referrerPolicy="no-referrer"
           style={{ opacity: 0, transformOrigin: '47.5% 60.5%' }}
-          className="pointer-events-none absolute inset-0 z-[35] h-full w-full object-cover object-center will-change-transform select-none"
+          className="cinema-mobile-frame pointer-events-none absolute inset-0 z-[35] h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
@@ -350,7 +356,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
           alt="VALEN GT с открытыми вверх дверями-бабочками и тёплой подсветкой салона"
           referrerPolicy="no-referrer"
           style={{ opacity: 0, transformOrigin: '47.5% 60.5%' }}
-          className="pointer-events-none absolute inset-0 z-40 h-full w-full object-cover object-center will-change-transform select-none"
+          className="cinema-mobile-frame pointer-events-none absolute inset-0 z-40 h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
