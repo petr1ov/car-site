@@ -471,7 +471,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
            ============================================================ */}
         <div
           ref={heroTaglineRef}
-          className="pointer-events-none absolute bottom-7 left-5 z-[60] w-[min(74vw,330px)] text-left will-change-transform select-none sm:bottom-10 sm:left-10"
+          className="pointer-events-none absolute bottom-24 left-5 z-[60] w-[min(74vw,330px)] text-left will-change-transform select-none sm:bottom-10 sm:left-10"
         >
           <p className="font-display text-lg font-medium leading-tight tracking-[0.02em] text-[#F8F5EE] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)] sm:text-xl">
             Там, где заканчивается дорога — начинается горизонт
