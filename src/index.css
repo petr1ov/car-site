@@ -47,38 +47,3 @@
     scroll-behavior: auto;
   }
 }
-
-.cinema-mobile-backdrop {
-  display: none;
-}
-
-@media (max-width: 639px) {
-  /* The landscape original is centered at a wider, uncropped scale on phones.
-     Its extended sky/road fill the portrait frame without hiding the car's ends. */
-  .cinema-mobile-backdrop {
-    display: block;
-    background: linear-gradient(to bottom,
-      #c8cfce 0%, #eadbc7 29%, #e9d8b9 39%,
-      #2d2c2e 64%, #2d2c2e 83%, #090a0c 100%);
-  }
-
-  .cinema-mobile-frame {
-    left: -12.5vw;
-    right: auto;
-    width: 125vw;
-    max-width: none;
-    object-fit: contain;
-    -webkit-mask-image: linear-gradient(to bottom,
-      transparent calc(50% - 34vw), #000 calc(50% - 34vw + 90px),
-      #000 calc(50% + 34vw - 65px), transparent calc(50% + 34vw - 10px));
-    mask-image: linear-gradient(to bottom,
-      transparent calc(50% - 34vw), #000 calc(50% - 34vw + 90px),
-      #000 calc(50% + 34vw - 65px), transparent calc(50% + 34vw - 10px));
-  }
-}
-
-@media (max-width: 359px) {
-  .cinema-mobile-headline {
-    font-size: clamp(3rem, 16vw, 3.8rem);
-  }
-}
