@@ -47,3 +47,46 @@
     scroll-behavior: auto;
   }
 }
+
+/* Portrait mobile cinema framing: keeps 100% of the car visible horizontally
+   with seamless sky/asphalt extensions above and below (desktop untouched). */
+.mobile-portrait-only {
+  display: none;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .mobile-portrait-only {
+    display: block;
+  }
+
+  .cinema-exterior-layer {
+    top: 52%;
+    left: -34.8vw;
+    right: auto;
+    bottom: auto;
+    width: 158vw;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1376 / 768;
+    margin-top: calc(-158vw * 768 / 1376 / 2);
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 15%,
+      #000 86%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 15%,
+      #000 86%,
+      transparent 100%
+    );
+  }
+
+  .cinema-headline-wrap {
+    top: 22vh !important;
+  }
+}

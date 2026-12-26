@@ -40,6 +40,9 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
   const [ambientMode, setAmbientMode] = useState<AmbientMode>(CABIN_AMBIENT_MODES[0]);
 
   // Direct DOM refs for 60fps compositor-only scroll scrubbing without React re-render jank
+  const mobileDayBackdropRef = useRef<HTMLDivElement | null>(null);
+  const mobileNightBackdropRef = useRef<HTMLDivElement | null>(null);
+  const mobileLowerMaskRef = useRef<HTMLDivElement | null>(null);
   const heroDayBgRef = useRef<HTMLImageElement | null>(null);
   const heroDayFgRef = useRef<HTMLImageElement | null>(null);
   const headlineWrapRef = useRef<HTMLDivElement | null>(null);
@@ -109,6 +112,10 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
     };
 
     const applyFrame = (p: number, px: number, py: number) => {
+      const isPortraitMobile = window.matchMedia(
+        '(max-width: 767px) and (orientation: portrait)'
+      ).matches;
+
       // ------------------------------------------------------------------
       // UNIFIED PIXEL-LOCKED EXTERIOR SCALE (0.00 -> 0.56):
       // Locks heroDay, heroNight, AND doorsOpen 1:1 in the exact same position!
@@ -122,6 +129,12 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
       const dayFadeOut = smoothstep(remap(p, 0.22, 0.39));
       const dayOpacity = 1 - dayFadeOut;
 
+      if (mobileDayBackdropRef.current) {
+        mobileDayBackdropRef.current.style.opacity = dayOpacity.toFixed(4);
+      }
+      if (mobileLowerMaskRef.current) {
+        mobileLowerMaskRef.current.style.opacity = dayOpacity.toFixed(4);
+      }
       if (heroDayBgRef.current) {
         heroDayBgRef.current.style.opacity = dayOpacity.toFixed(4);
         heroDayBgRef.current.style.transform = exteriorTransform;
@@ -135,7 +148,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
       // As the user scrolls 0.00 -> 0.27, it physically sinks downward behind the mountain ridge & ocean horizon!
       if (headlineWrapRef.current) {
         const sinkT = easeInOutCubic(remap(p, 0.0, 0.27));
-        const translateVh = sinkT * 36;
+        const translateVh = sinkT * (isPortraitMobile ? 28 : 36);
         const titleScale = 1 - sinkT * 0.13;
         const titleOpacity = 1 - smoothstep(remap(p, 0.22, 0.29));
         headlineWrapRef.current.style.transform = `translate3d(0, ${translateVh.toFixed(2)}vh, 0) scale(${titleScale.toFixed(4)})`;
@@ -155,10 +168,18 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
       // ACT 2 (0.20 -> 0.56): Pixel-Locked Seamless Day -> Deep Indigo Night
       // Same exact car facing RIGHT; headlights & red taillight ignite in place.
       // ------------------------------------------------------------------
+      const nightSceneIn = smoothstep(remap(p, 0.20, 0.39));
+      const nightSceneOut = smoothstep(remap(p, 0.70, 0.78));
+      if (mobileNightBackdropRef.current) {
+        mobileNightBackdropRef.current.style.opacity = (
+          nightSceneIn *
+          (1 - nightSceneOut)
+        ).toFixed(4);
+      }
+
       if (heroNightRef.current) {
-        const nightIn = smoothstep(remap(p, 0.20, 0.39));
         const nightOut = smoothstep(remap(p, 0.42, 0.56));
-        const nightOpacity = nightIn * (1 - nightOut);
+        const nightOpacity = nightSceneIn * (1 - nightOut);
         heroNightRef.current.style.opacity = nightOpacity.toFixed(4);
         heroNightRef.current.style.transform = exteriorTransform;
       }
@@ -173,10 +194,19 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
         const doorsOpacity = doorsIn * (1 - doorsOut);
 
         const pushInT = easeInOutCubic(remap(p, 0.56, 0.78));
-        const doorsScale = exteriorScale + pushInT * 2.15;
+        const doorsScale = exteriorScale + pushInT * (isPortraitMobile ? 3.2 : 2.15);
 
         doorsOpenRef.current.style.opacity = doorsOpacity.toFixed(4);
         doorsOpenRef.current.style.transform = `scale(${doorsScale.toFixed(4)})`;
+
+        // Remove vertical soft-edge mask once zooming deep into the open doorway on portrait phones
+        if (isPortraitMobile && pushInT > 0.25) {
+          doorsOpenRef.current.style.maskImage = 'none';
+          doorsOpenRef.current.style.setProperty('-webkit-mask-image', 'none');
+        } else {
+          doorsOpenRef.current.style.maskImage = '';
+          doorsOpenRef.current.style.setProperty('-webkit-mask-image', '');
+        }
       }
 
       // ------------------------------------------------------------------
@@ -285,6 +315,27 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
       className="relative h-[560vh] w-full bg-[#07080A]"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#07080A]">
+        {/* Portrait-mobile seamless Day & Night sky/asphalt vertical extensions */}
+        <div
+          ref={mobileDayBackdropRef}
+          aria-hidden="true"
+          className="mobile-portrait-only pointer-events-none absolute inset-0 z-[5]"
+          style={{
+            background:
+              'linear-gradient(to bottom, #B6C5CC 0%, #D9D8CF 24%, #E8D9C1 39%, #232428 66%, #141518 82%, #07080A 100%)',
+          }}
+        />
+        <div
+          ref={mobileNightBackdropRef}
+          aria-hidden="true"
+          style={{
+            opacity: 0,
+            background:
+              'linear-gradient(to bottom, #07172C 0%, #0E223E 28%, #162E4D 45%, #11161E 68%, #0A0D12 85%, #07080A 100%)',
+          }}
+          className="mobile-portrait-only pointer-events-none absolute inset-0 z-[32]"
+        />
+
         {/* ============================================================
             ACT 1 BACK LAYER: Full Golden-Hour Sky + Horizon + Car (z-10)
            ============================================================ */}
@@ -294,7 +345,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
           alt="Гиперкар VALEN GT на прибрежном серпантине на закате"
           referrerPolicy="no-referrer"
           style={{ transformOrigin: '47.5% 60.5%' }}
-          className="absolute inset-0 z-10 h-full w-full object-cover object-center will-change-transform select-none"
+          className="cinema-exterior-layer absolute inset-0 z-10 h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
@@ -303,12 +354,12 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
            ============================================================ */}
         <div
           ref={headlineWrapRef}
-          className="pointer-events-none absolute inset-x-0 top-[11vh] md:top-[10.5vh] z-20 flex flex-col items-center px-6 text-center will-change-transform select-none"
+          className="cinema-headline-wrap pointer-events-none absolute inset-x-0 top-[11vh] md:top-[10.5vh] z-20 flex flex-col items-center px-6 text-center will-change-transform select-none"
         >
-          <p className="mb-2 font-mono text-xs md:text-sm tracking-[0.28em] text-[#14171D]/85">
+          <p className="mb-2 font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.24em] md:tracking-[0.28em] text-[#14171D]/85">
             V12 · 780 Л.С. · ЛИМИТИРОВАННАЯ СЕРИЯ
           </p>
-          <h1 className="font-display text-[clamp(4.4rem,14.5vw,13rem)] font-bold leading-[0.86] tracking-[0.04em] text-[#11141A] drop-shadow-[0_6px_28px_rgba(255,244,225,0.35)]">
+          <h1 className="font-display text-[clamp(3.6rem,16vw,13rem)] font-bold leading-[0.86] tracking-[0.04em] text-[#11141A] drop-shadow-[0_6px_28px_rgba(255,244,225,0.35)]">
             VALEN GT
           </h1>
         </div>
@@ -324,9 +375,20 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
             alt=""
             aria-hidden="true"
             style={{ transformOrigin: '47.5% 60.5%' }}
-            className="pointer-events-none absolute inset-0 z-30 h-full w-full object-cover object-center will-change-transform select-none"
+            className="cinema-exterior-layer pointer-events-none absolute inset-0 z-30 h-full w-full object-cover object-center will-change-transform select-none"
           />
         )}
+
+        {/* Portrait-mobile lower asphalt curtain keeps the sinking headline hidden below the 16:9 frame */}
+        <div
+          ref={mobileLowerMaskRef}
+          aria-hidden="true"
+          className="mobile-portrait-only pointer-events-none absolute inset-x-0 bottom-0 z-[29] h-[34vh]"
+          style={{
+            background:
+              'linear-gradient(to bottom, transparent 0%, #1F2024 18%, #121317 55%, #07080A 100%)',
+          }}
+        />
 
         {/* ============================================================
             ACT 2: Deep Indigo Twilight / Night with LED Headlights (z-35)
@@ -338,7 +400,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
           alt="Ночной силуэт VALEN GT с включённой матричной оптикой"
           referrerPolicy="no-referrer"
           style={{ opacity: 0, transformOrigin: '47.5% 60.5%' }}
-          className="pointer-events-none absolute inset-0 z-[35] h-full w-full object-cover object-center will-change-transform select-none"
+          className="cinema-exterior-layer pointer-events-none absolute inset-0 z-[35] h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
@@ -350,7 +412,7 @@ export function ScrollCinema({ sectionRef }: ScrollCinemaProps) {
           alt="VALEN GT с открытыми вверх дверями-бабочками и тёплой подсветкой салона"
           referrerPolicy="no-referrer"
           style={{ opacity: 0, transformOrigin: '47.5% 60.5%' }}
-          className="pointer-events-none absolute inset-0 z-40 h-full w-full object-cover object-center will-change-transform select-none"
+          className="cinema-exterior-layer pointer-events-none absolute inset-0 z-40 h-full w-full object-cover object-center will-change-transform select-none"
         />
 
         {/* ============================================================
